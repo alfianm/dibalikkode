@@ -1,0 +1,835 @@
+/* ---------- Halaman artikel ---------- */
+
+/* Progress baca: CSS murni (scroll-driven animation); browser lama cukup tidak menampilkannya */
+.read-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 60;
+  background: var(--color-secondary);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .read-progress {
+      animation: read-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@keyframes read-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Kepala artikel: editorial di atas latar biasa; sampul (bila ada) di kolom kanan */
+.post-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-7);
+  padding-block: var(--space-7) var(--space-6);
+  margin-bottom: var(--space-7);
+  border-bottom: 1px solid var(--color-border);
+}
+.post-hero--solo {
+  grid-template-columns: minmax(0, 860px);
+}
+.post-hero__text {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.post-hero .crumbs {
+  margin-bottom: 0;
+}
+.post-hero .crumbs li:last-child {
+  display: none;
+}
+.post-hero h1 {
+  font-size: var(--fs-3xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.post-hero__deck {
+  max-width: 62ch;
+  color: var(--color-text-muted);
+  font-size: var(--fs-lg);
+  line-height: 1.6;
+}
+.post-hero__media {
+  margin: 0;
+  min-width: 0;
+}
+.post-hero__media img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+}
+.post-hero__media figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+}
+@media (max-width: 900px) {
+  .post-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+  }
+  .post-hero__media {
+    order: -1;
+  }
+}
+
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  width: 100%;
+  margin-top: var(--space-2);
+}
+.byline__authors {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.byline__avatars {
+  display: flex;
+}
+.byline__avatars > * + * {
+  margin-left: -8px;
+}
+.byline__avatars .avatar {
+  border: 2px solid var(--color-background);
+}
+.byline__names {
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+.byline__names a {
+  color: var(--color-text-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.byline__names a:hover {
+  color: var(--color-secondary);
+}
+.byline__names small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.post-grid {
+  display: grid;
+  grid-template-columns: minmax(0, var(--article-max-width)) minmax(200px, 280px);
+  justify-content: start;
+  gap: var(--space-8) clamp(var(--space-7), 6vw, var(--space-9));
+  align-items: start;
+}
+@media (max-width: 1080px) {
+  .post-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: var(--article-max-width);
+  }
+}
+
+/* Daftar isi */
+.toc {
+  position: sticky;
+  top: 96px;
+  font-size: var(--fs-sm);
+}
+.toc__title {
+  font: 700 var(--fs-xs) / 1 var(--font-heading);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-3);
+}
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--color-border);
+}
+.toc li a {
+  display: block;
+  margin-left: -1px;
+  padding: 6px 0 6px var(--space-4);
+  border-left: 2px solid transparent;
+  color: var(--color-text-muted);
+  line-height: 1.45;
+  text-decoration: none;
+}
+.toc li.lvl-3 a {
+  padding-left: calc(var(--space-4) + 12px);
+  font-size: var(--fs-xs);
+}
+.toc li a:hover {
+  color: var(--color-text-primary);
+}
+.toc li a[aria-current='true'] {
+  color: var(--color-secondary);
+  border-left-color: var(--color-secondary);
+  font-weight: 500;
+}
+.toc-mobile {
+  display: none;
+}
+@media (max-width: 1080px) {
+  .post-grid > .toc {
+    display: none;
+  }
+  .toc-mobile {
+    display: block;
+    margin-bottom: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+  }
+  .toc-mobile summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-4);
+    cursor: pointer;
+    list-style: none;
+    font: 600 var(--fs-sm) / 1 var(--font-heading);
+    color: var(--color-text-primary);
+  }
+  .toc-mobile summary::-webkit-details-marker {
+    display: none;
+  }
+  .toc-mobile summary svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.2s ease;
+  }
+  .toc-mobile[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .toc-mobile .toc {
+    position: static;
+    padding: 0 var(--space-4) var(--space-4);
+  }
+}
+
+/* Ringkasan: jawaban singkat di depan (GEO) */
+.tldr {
+  position: relative;
+  margin-bottom: var(--space-7);
+  padding: var(--space-5) var(--space-5) var(--space-5) calc(var(--space-5) + 30px);
+  border-radius: var(--radius-card);
+  background: var(--color-secondary-soft);
+}
+.tldr__mark {
+  position: absolute;
+  left: var(--space-5);
+  top: calc(var(--space-5) + 3px);
+  width: 20px;
+  height: 16px;
+}
+.tldr h2 {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  margin-bottom: var(--space-2);
+}
+.tldr p {
+  color: var(--color-text-primary);
+  font-size: var(--fs-md);
+  line-height: 1.7;
+}
+
+/* Tipografi isi artikel */
+.prose {
+  font-size: var(--article-font-size);
+  line-height: var(--article-line-height);
+  color: var(--color-text-body);
+}
+.prose > * + * {
+  margin-top: 1.15em;
+}
+.prose h2 {
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  margin-top: 2em;
+  scroll-margin-top: 96px;
+}
+.prose h3 {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  font-weight: 650;
+  margin-top: 1.7em;
+}
+.prose h4 {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  margin-top: 1.5em;
+}
+.prose h2 + *,
+.prose h3 + *,
+.prose h4 + * {
+  margin-top: 0.6em;
+}
+.prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Tombol # di judul bagian: muncul saat judul diarahkan atau difokus, menyalin tautan bagian */
+.prose :is(h2, h3, h4) {
+  position: relative;
+}
+.heading-link {
+  position: relative;
+  margin-left: 0.3em;
+  padding: 0 0.2em;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--color-secondary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.prose :is(h2, h3, h4):hover .heading-link,
+.heading-link:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .heading-link {
+    opacity: 0.45;
+  }
+}
+.heading-link__done:not(:empty) {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  margin-left: 8px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--color-primary);
+  color: #fff;
+  font: 500 var(--fs-xs) / 1.2 var(--font-body);
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+:root[data-theme='dark'] .heading-link__done:not(:empty) {
+  color: var(--color-background);
+}
+
+/* Istilah glosarium */
+.term {
+  position: relative;
+}
+.term__btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, var(--color-secondary) 70%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+.term__btn:hover,
+.term__btn[aria-expanded='true'] {
+  color: var(--color-secondary);
+}
+.term__tip {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 30;
+  display: grid;
+  gap: 6px;
+  width: min(320px, 82vw);
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-pop);
+  color: var(--color-text-body);
+  font: 400 var(--fs-sm) / 1.55 var(--font-body);
+  text-align: left;
+}
+.term__tip[hidden] {
+  display: none;
+}
+.term__tip strong {
+  color: var(--color-text-primary);
+  font-family: var(--font-heading);
+  font-size: var(--fs-base);
+}
+.prose .term__tip a {
+  justify-self: start;
+  color: var(--color-secondary);
+  font-weight: 600;
+}
+
+/* Simpan untuk nanti & umpan balik */
+.save-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: 500 var(--fs-sm) / 1 var(--font-body);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.save-btn svg {
+  width: 17px;
+  height: 17px;
+}
+.save-btn:hover,
+.save-btn.is-saved {
+  border-color: var(--color-secondary);
+  color: var(--color-secondary);
+}
+.feedback {
+  margin-top: var(--space-7);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+.feedback__q {
+  font-size: var(--fs-lg);
+}
+.feedback > p {
+  margin-top: var(--space-3);
+  color: var(--color-text-body);
+}
+.feedback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.feedback__form {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.feedback__form label {
+  color: var(--color-text-body);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+.feedback__form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font: inherit;
+  resize: vertical;
+}
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-secondary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.prose strong {
+  color: var(--color-text-primary);
+  font-weight: 650;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose li + li {
+  margin-top: 0.4em;
+}
+.prose li::marker {
+  color: var(--color-text-muted);
+}
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: var(--space-5);
+  border-left: 3px solid var(--color-text-primary);
+  color: var(--color-text-primary);
+  font-size: 1.1em;
+  font-style: italic;
+}
+.prose hr {
+  border: 0;
+  height: 1px;
+  background: var(--color-border);
+  margin-block: 2.5em;
+}
+.prose :not(pre) > code {
+  padding: 0.12em 0.38em;
+  border-radius: 5px;
+  background: var(--color-primary-soft);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+.prose figure {
+  margin-inline: 0;
+}
+.prose figure img {
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+}
+.prose figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-base);
+}
+.prose th,
+.prose td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+
+/* Blok kode */
+/* Callout */
+.callout {
+  padding: var(--space-4) var(--space-5);
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: var(--fs-base);
+  line-height: 1.7;
+}
+.callout--info {
+  background: var(--color-secondary-soft);
+  border-color: transparent;
+}
+.callout--peringatan {
+  border-color: color-mix(in srgb, #b45309 45%, var(--color-border));
+}
+.callout__title {
+  display: block;
+  margin-bottom: var(--space-1);
+  font: 700 var(--fs-sm) / 1.4 var(--font-heading);
+  color: var(--color-text-primary);
+}
+
+/* FAQ */
+.faq h2 {
+  margin-bottom: var(--space-4);
+}
+.faq details {
+  border-bottom: 1px solid var(--color-border);
+}
+.faq details:first-of-type {
+  border-top: 1px solid var(--color-border);
+}
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  cursor: pointer;
+  list-style: none;
+  font: 600 var(--fs-md) / 1.45 var(--font-heading);
+  color: var(--color-text-primary);
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::after {
+  content: '+';
+  flex-shrink: 0;
+  color: var(--color-secondary);
+  font-weight: 500;
+  font-size: 1.3em;
+  line-height: 1;
+}
+.faq details[open] summary::after {
+  content: '−';
+}
+.faq details p {
+  padding-bottom: var(--space-4);
+  font-size: var(--fs-base);
+}
+
+/* Bagian akhir artikel */
+.post-end {
+  margin-top: var(--space-8);
+  display: grid;
+  gap: var(--space-7);
+}
+.end-title {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  margin-bottom: var(--space-4);
+}
+.sources {
+  margin: 0;
+  padding-left: 1.3em;
+  font-size: var(--fs-base);
+}
+.sources li + li {
+  margin-top: var(--space-2);
+}
+.sources small {
+  color: var(--color-text-muted);
+}
+
+/* Riwayat revisi bergaya git log */
+.gitlog {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gitlog li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: 0 0 var(--space-4) 26px;
+  font-size: var(--fs-sm);
+}
+.gitlog li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--color-secondary);
+  background: var(--color-background);
+}
+.gitlog li::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 19px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--color-border);
+}
+.gitlog li:last-child::after {
+  display: none;
+}
+.gitlog li:first-child::before {
+  background: var(--color-secondary);
+}
+.gitlog time {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.gitlog span {
+  color: var(--color-text-primary);
+}
+@media (max-width: 560px) {
+  .gitlog li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+.author-card {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+.author-card + .author-card {
+  margin-top: var(--space-3);
+}
+.author-card .avatar {
+  flex-shrink: 0;
+}
+.author-card h3 {
+  font-size: var(--fs-md);
+}
+.author-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.author-card h3 a:hover {
+  color: var(--color-secondary);
+}
+.author-card .role {
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+.author-card p {
+  margin-top: var(--space-2);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+.draft-banner {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  padding: var(--space-2) var(--gutter);
+  background: #a16207;
+  color: #fff;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: center;
+}
+.draft-banner a {
+  color: #fff;
+}
+
+/* Seri di dalam artikel */
+.series-box {
+  margin-bottom: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+.series-box summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  list-style: none;
+}
+.series-box summary::-webkit-details-marker {
+  display: none;
+}
+.series-box__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--color-badge);
+  color: #fff;
+}
+.series-box__icon svg {
+  width: 20px;
+  height: 20px;
+}
+.series-box__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+.series-box__text small {
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+}
+.series-box__text strong {
+  color: var(--color-text-primary);
+  font-family: var(--font-heading);
+}
+.series-box__caret {
+  width: 20px;
+  height: 20px;
+  color: var(--color-text-muted);
+  transition: transform 0.2s var(--ease-out);
+}
+.series-box[open] .series-box__caret {
+  transform: rotate(180deg);
+}
+.series-box .series-path {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) 0;
+  border-top: 1px solid var(--color-border);
+}
+.series-box__all {
+  padding: var(--space-2) var(--space-4) var(--space-4);
+  font-size: var(--fs-sm);
+}
+.series-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin-top: var(--space-7);
+}
+.series-pager__link {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: border-color 0.18s ease;
+}
+.series-pager__link:hover {
+  border-color: var(--color-secondary);
+  color: var(--color-secondary);
+}
+.series-pager__link small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+.series-pager__link small svg {
+  width: 14px;
+  height: 14px;
+}
+.series-pager__link--next {
+  text-align: right;
+  justify-items: end;
+}
+@media (max-width: 560px) {
+  .series-pager {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Komentar & artikel terkait */
+.comments__hint {
+  margin: calc(var(--space-2) * -1) 0 var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+.giscus {
+  min-height: 160px;
+}
+.related {
+  margin-top: var(--space-8);
+}

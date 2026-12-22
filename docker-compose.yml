@@ -1,0 +1,50 @@
+# Produksi di VPS:
+#   cp .env.example .env  → isi POSTGRES_PASSWORD, PAYLOAD_SECRET, NEXT_PUBLIC_SERVER_URL
+#   docker compose up -d --build
+# Taruh reverse proxy (Caddy/Nginx) di depan port 3000 untuk HTTPS.
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dibalikkode
+      POSTGRES_USER: dibalikkode
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi POSTGRES_PASSWORD di .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U dibalikkode -d dibalikkode']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:?isi NEXT_PUBLIC_SERVER_URL di .env}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://dibalikkode:${POSTGRES_PASSWORD}@db:5432/dibalikkode
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?isi PAYLOAD_SECRET di .env}
+      NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-DibalikKode}
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - media:/app/media
+      - nextcache:/app/.next/cache
+
+volumes:
+  pgdata:
+  media:
+  nextcache:

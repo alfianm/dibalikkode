@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+media
+logo
+*.log
+.env
+.env.*
+!.env.example
+.vscode
+Dockerfile
+docker-compose.yml
